@@ -1,0 +1,19 @@
+{
+  "appId": "com.galaxy.christmastree",
+  "appName": "星河圣诞树",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#040714",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#040714"
+    }
+  }
+}

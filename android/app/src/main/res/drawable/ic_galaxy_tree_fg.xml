@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 柔和中心星晕 -->
+    <path
+        android:fillColor="#26FFD588"
+        android:pathData="M54,54m-31,0a31,31 0,1 1,62 0a31,31 0,1 1,-62 0" />
+
+    <!-- 树体发光轮廓 -->
+    <path
+        android:fillColor="#38F5C26B"
+        android:pathData="M54,30 L35,77 Q54,84 73,77 Z" />
+
+    <!-- 金色螺旋丝带 -->
+    <path
+        android:pathData="M41,73 Q55,69 67,63 Q46,58 63,50 Q48,45 59,37"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFD98E"
+        android:strokeLineCap="round" />
+
+    <!-- 底座光环 -->
+    <path
+        android:pathData="M31,79 Q54,86 77,79"
+        android:strokeWidth="1.6"
+        android:strokeColor="#88FFD98E"
+        android:strokeLineCap="round" />
+
+    <!-- 树顶五角星 -->
+    <path
+        android:fillColor="#FFF7D6"
+        android:pathData="M54,19 L56.4,25.2 L63,25.4 L57.8,29.4 L59.6,35.8 L54,32 L48.4,35.8 L50.2,29.4 L45,25.4 L51.6,25.2 Z" />
+
+    <!-- 星尘点缀 -->
+    <path
+        android:fillColor="#FFF5D6"
+        android:pathData="M46,49m-1.4,0a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0" />
+    <path
+        android:fillColor="#FFD384"
+        android:pathData="M61,57m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0" />
+    <path
+        android:fillColor="#FFF5D6"
+        android:pathData="M44,67m-1.5,0a1.5,1.5 0,1 1,3 0a1.5,1.5 0,1 1,-3 0" />
+    <path
+        android:fillColor="#A8D8FF"
+        android:pathData="M34,36m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0" />
+    <path
+        android:fillColor="#FFE3B3"
+        android:pathData="M74,40m-1.3,0a1.3,1.3 0,1 1,2.6 0a1.3,1.3 0,1 1,-2.6 0" />
+</vector>

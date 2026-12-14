@@ -1,0 +1,33 @@
+{
+  "name": "星河粒子圣诞树",
+  "short_name": "星河圣诞树",
+  "description": "HDR 分层星河粒子圣诞树、3D 金属礼盒装饰、照片粒子烟花、手势倒计时与专属贺卡海报。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "any",
+  "background_color": "#040714",
+  "theme_color": "#040714",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

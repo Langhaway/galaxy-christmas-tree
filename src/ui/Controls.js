@@ -2,10 +2,8 @@ import { THEMES, QUALITY_PRESETS, QUALITY_ORDER } from '../config/themes.js';
 import { TRACKS } from '../config/tracks.js';
 
 /**
- * 底部工具栏、弹窗面板与键盘快捷键：
- * - 主题切换（4 套 HDR 整场景插值）、星云形态切换、照片烟花秀
- * - 照片上传/管理（最多 25 张）、手势识别开关、贺卡海报分享、设置（画质三档/3首曲目/自定义祝福）
- * - 快捷键：1~4 主题 / Space 树与星云 / F 照片烟花 / M 音乐 / G 手势 / Esc 关闭弹窗
+ * v3 统一控制栏与弹窗（融合双幕场景、定制送礼导出单文件 HTML、海报二维码、画质与乐曲）：
+ * - 快捷键：1~4 主题 / Space 星云 / F 照片烟花 / P 圣诞客厅 / T 切换爱心与五角星 / R 重播电影开场 / H 纯净模式 / M 音乐 / G 手势 / Esc 返回
  */
 
 export class Controls {
@@ -19,6 +17,8 @@ export class Controls {
 
     this.musicBtn = document.getElementById('btn-music');
     this.musicLabel = document.getElementById('music-label');
+    this.pureBtn = document.getElementById('btn-pure-view');
+    this.skipCineBtn = document.getElementById('btn-skip-cine');
     this.qualityBadge = document.getElementById('quality-badge');
     this.gestureHud = document.getElementById('gesture-hud');
     this.gestureText = document.getElementById('gesture-text');
@@ -30,6 +30,7 @@ export class Controls {
     this.photoFocusCaption = document.getElementById('photo-focus-caption');
     this.btnClosePhoto = document.getElementById('btn-close-photo');
 
+    this.pureMode = false;
     this._buttons = {};
     this._renderDock();
     this._bindGlobalEvents();
@@ -47,8 +48,14 @@ export class Controls {
           ).join('')}
         </div>
         <span class="dock-sep"></span>
+        <button class="dock-btn dock-btn-primary" data-action="parlor" title="推门进入温暖圣诞壁炉客厅 (P)">
+          <span class="dock-ico">🏡</span><span>客厅</span>
+        </button>
         <button class="dock-btn dock-btn-primary" data-action="fireworks" title="照片粒子烟花秀 (F)">
           <span class="dock-ico">✦</span><span>烟花秀</span>
+        </button>
+        <button class="dock-btn" data-action="topper" title="切换树顶：粒子爱心 / 五角星 (T)">
+          <span class="dock-ico" id="ico-topper">♥</span><span id="label-topper">爱心顶</span>
         </button>
         <button class="dock-btn" data-action="morph" title="圣诞树 / 星云切换 (Space)">
           <span class="dock-ico">◎</span><span id="label-morph">星云态</span>
@@ -59,22 +66,18 @@ export class Controls {
         <button class="dock-btn" data-action="gesture" title="手势控制与 3→2→1 倒计时 (G)">
           <span class="dock-ico">✋</span><span>手势</span>
         </button>
-        <button class="dock-btn" data-action="share" title="生成 1080×1440 海报与二维码">
-          <span class="dock-ico">⇪</span><span>海报</span>
+        <button class="dock-btn" data-action="share" title="海报二维码 / 导出送礼 HTML">
+          <span class="dock-ico">🎁</span><span>送礼</span>
         </button>
-        <button class="dock-btn" data-action="settings" title="画质、曲目与祝福语设置">
+        <button class="dock-btn" data-action="settings" title="重播开场、画质、曲目与定制">
           <span class="dock-ico">⚙</span><span>设置</span>
         </button>
       </div>
     `;
 
     this.dockEl.querySelectorAll('.theme-dot').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.theme);
-        this.handlers.onThemeSelect?.(idx);
-      });
+      btn.addEventListener('click', () => this.handlers.onThemeSelect?.(Number(btn.dataset.theme)));
     });
-
     this.dockEl.querySelectorAll('.dock-btn').forEach((btn) => {
       const action = btn.dataset.action;
       this._buttons[action] = btn;
@@ -84,6 +87,8 @@ export class Controls {
 
   _bindGlobalEvents() {
     this.musicBtn?.addEventListener('click', () => this.handlers.onToggleMusic?.());
+    this.pureBtn?.addEventListener('click', () => this.togglePureMode());
+    this.skipCineBtn?.addEventListener('click', () => this.handlers.onSkipCinematic?.());
     this.btnClosePhoto?.addEventListener('click', () => this.handlers.onClosePhotoFocus?.());
 
     this.modalBackdrop?.addEventListener('click', (e) => {
@@ -103,6 +108,7 @@ export class Controls {
       if (e.key === 'Escape') {
         this.closeModal();
         this.handlers.onClosePhotoFocus?.();
+        this.handlers.onSkipCinematic?.();
       } else if (e.key >= '1' && e.key <= '4') {
         this.handlers.onThemeSelect?.(Number(e.key) - 1);
       } else if (e.code === 'Space') {
@@ -110,6 +116,14 @@ export class Controls {
         this.handlers.onToggleMorph?.();
       } else if (e.key === 'f' || e.key === 'F') {
         this.handlers.onStartFireworks?.();
+      } else if (e.key === 'p' || e.key === 'P') {
+        this.handlers.onOpenParlor?.();
+      } else if (e.key === 't' || e.key === 'T') {
+        this.handlers.onToggleTopper?.();
+      } else if (e.key === 'r' || e.key === 'R') {
+        this.handlers.onReplayCinematic?.();
+      } else if (e.key === 'h' || e.key === 'H') {
+        this.togglePureMode();
       } else if (e.key === 'm' || e.key === 'M') {
         this.handlers.onToggleMusic?.();
       } else if (e.key === 'g' || e.key === 'G') {
@@ -120,18 +134,34 @@ export class Controls {
   }
 
   _handleAction(action) {
-    if (action === 'fireworks') this.handlers.onStartFireworks?.();
+    if (action === 'parlor') this.handlers.onOpenParlor?.();
+    else if (action === 'fireworks') this.handlers.onStartFireworks?.();
+    else if (action === 'topper') this.handlers.onToggleTopper?.();
     else if (action === 'morph') this.handlers.onToggleMorph?.();
     else if (action === 'gesture') this.handlers.onToggleGesture?.();
     else if (action === 'photos') this.openPhotosModal();
-    else if (action === 'share') this.openShareModal();
+    else if (action === 'share') this.openGiftShareModal();
     else if (action === 'settings') this.openSettingsModal();
   }
 
+  togglePureMode() {
+    this.pureMode = !this.pureMode;
+    document.body.classList.toggle('pure-cinema', this.pureMode);
+    this.pureBtn?.classList.toggle('is-active', this.pureMode);
+    const lbl = this.pureBtn?.querySelector('.pill-label');
+    if (lbl) lbl.textContent = this.pureMode ? '还原' : '纯净';
+    if (this.pureMode) this.toast('已切换纯净电影视角（方便录屏，点右上角还原）', 2200);
+  }
+
   syncTheme(index) {
-    this.dockEl.querySelectorAll('.theme-dot').forEach((el, i) => {
-      el.classList.toggle('is-active', i === index);
-    });
+    this.dockEl.querySelectorAll('.theme-dot').forEach((el, i) => el.classList.toggle('is-active', i === index));
+  }
+
+  syncTopper(mode) {
+    const ico = document.getElementById('ico-topper');
+    const lbl = document.getElementById('label-topper');
+    if (ico) ico.textContent = mode === 'heart' ? '♥' : '★';
+    if (lbl) lbl.textContent = mode === 'heart' ? '爱心顶' : '星芒顶';
   }
 
   syncMorph(isNebula) {
@@ -142,15 +172,11 @@ export class Controls {
 
   syncMusic(playing, track) {
     this.musicBtn?.classList.toggle('is-active', playing);
-    if (this.musicLabel) {
-      this.musicLabel.textContent = playing ? (track?.name || '播放中') : '音乐';
-    }
+    if (this.musicLabel) this.musicLabel.textContent = playing ? (track?.name || '播放中') : '音乐';
   }
 
   syncQuality(preset) {
-    if (this.qualityBadge) {
-      this.qualityBadge.textContent = preset.label;
-    }
+    if (this.qualityBadge) this.qualityBadge.textContent = preset.label;
   }
 
   syncPhotoFocus(record) {
@@ -166,7 +192,6 @@ export class Controls {
     this._buttons.gesture?.classList.toggle('is-active', active);
     this.gestureHud.classList.toggle('hidden', !visible);
     if (text) this.gestureText.textContent = text;
-
     if (typeof progress === 'number' && progress < 1) {
       this.gestureProgressWrap.classList.remove('hidden');
       this.gestureProgressBar.style.width = `${Math.round(progress * 100)}%`;
@@ -196,7 +221,9 @@ export class Controls {
   _openModal(html) {
     this.modalPanel.innerHTML = html;
     this.modalBackdrop.classList.remove('hidden');
-    this.modalPanel.querySelector('[data-close-modal]')?.addEventListener('click', () => this.closeModal());
+    this.modalPanel.querySelectorAll('[data-close-modal]').forEach((el) => {
+      el.addEventListener('click', () => this.closeModal());
+    });
   }
 
   openPhotosModal() {
@@ -206,17 +233,13 @@ export class Controls {
 
     this._openModal(`
       <div class="modal-head">
-        <h3>星河照片画廊（${hasUserPhotos ? photos.length : 0} / 25）</h3>
+        <h3>星河 & 客厅拍立得照片（${hasUserPhotos ? photos.length : 0} / 25）</h3>
         <button class="modal-close" data-close-modal aria-label="关闭">✕</button>
       </div>
-      <p class="modal-desc">
-        ${hasUserPhotos
-          ? '已保存至本地浏览器，点击画廊照片可拉近细看，点击「烟花秀」将化作 600 颗粒子绽放夜空。'
-          : '当前展示 6 张内置冬夜记忆卡，上传你的照片后将自动规范化（≤1024px · sRGB 防偏色）并本地持久保存。'}
-      </p>
+      <p class="modal-desc">上传照片后会同步展示在「星河环绕画廊」「600 粒子照片烟花」与「圣诞客厅树枝拍立得」三处。</p>
       <div class="modal-actions-row">
         <button class="btn-solid" id="m-upload-btn">+ 上传照片</button>
-        <button class="btn-ghost" id="m-toggle-ring">${ringVisible ? '隐藏环绕画廊' : '显示环绕画廊'}</button>
+        <button class="btn-ghost" id="m-toggle-ring">${ringVisible ? '隐藏树周画廊' : '开启树周画廊'}</button>
         ${hasUserPhotos ? '<button class="btn-danger" id="m-clear-photos">恢复默认</button>' : ''}
       </div>
       <div class="photo-grid">
@@ -233,9 +256,7 @@ export class Controls {
       </div>
     `);
 
-    document.getElementById('m-upload-btn')?.addEventListener('click', () => {
-      this.fileInput.click();
-    });
+    document.getElementById('m-upload-btn')?.addEventListener('click', () => this.fileInput.click());
     document.getElementById('m-toggle-ring')?.addEventListener('click', () => {
       this.handlers.onTogglePhotoRing?.();
       this.openPhotosModal();
@@ -252,13 +273,16 @@ export class Controls {
     });
   }
 
-  async openShareModal() {
+  /**
+   * 定制送礼中心（视频 2 同款「写一封信 · 打包送给 TA」+ 1080×1440 二维码海报）
+   */
+  async openGiftShareModal() {
     this._openModal(`
       <div class="modal-head">
-        <h3>专属星河贺卡海报</h3>
+        <h3>🎁 专属圣诞礼卡 · 海报 & 打包送给 TA</h3>
         <button class="modal-close" data-close-modal aria-label="关闭">✕</button>
       </div>
-      <div class="poster-loading">正在合成 1080×1440 高清海报与专属二维码…</div>
+      <div class="poster-loading">正在合成 1080×1440 高清星河海报与专属二维码…</div>
     `);
 
     try {
@@ -266,31 +290,31 @@ export class Controls {
       if (!result) return;
       this._openModal(`
         <div class="modal-head">
-          <h3>专属星河贺卡海报（1080×1440）</h3>
+          <h3>🎁 专属圣诞礼卡 · 海报 & 单文件送礼</h3>
           <button class="modal-close" data-close-modal aria-label="关闭">✕</button>
         </div>
         <div class="poster-preview-wrap">
           <img src="${result.dataUrl}" alt="星河圣诞树海报" class="poster-img" />
         </div>
         <div class="modal-actions-row">
-          <button class="btn-solid" id="m-save-poster">保存海报图片</button>
+          <button class="btn-solid" id="m-save-poster">保存 1080×1440 海报</button>
+          <button class="btn-solid" id="m-export-html">🎁 导出单文件 HTML 礼物</button>
           <button class="btn-ghost" id="m-native-share">系统分享</button>
-          <button class="btn-ghost" id="m-copy-link">复制带参链接</button>
+          <button class="btn-ghost" id="m-copy-link">复制专属链接</button>
+          <button class="btn-ghost" id="m-edit-gift">✏️ 修改信件与祝福</button>
         </div>
       `);
 
-      document.getElementById('m-save-poster')?.addEventListener('click', () => {
-        this.handlers.onDownloadPoster?.(result.dataUrl);
-      });
-      document.getElementById('m-native-share')?.addEventListener('click', () => {
-        this.handlers.onNativeShare?.(result);
-      });
+      document.getElementById('m-save-poster')?.addEventListener('click', () => this.handlers.onDownloadPoster?.(result.dataUrl));
+      document.getElementById('m-export-html')?.addEventListener('click', () => this.handlers.onExportSingleHtml?.());
+      document.getElementById('m-native-share')?.addEventListener('click', () => this.handlers.onNativeShare?.(result));
+      document.getElementById('m-edit-gift')?.addEventListener('click', () => this.openSettingsModal());
       document.getElementById('m-copy-link')?.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(result.shareUrl);
-          this.toast('已复制专属祝福链接，发给好友即可直达祝福');
+          this.toast('已复制带参专属链接，发给 TA 打开即见你的祝福');
         } catch {
-          this.toast('当前环境不支持自动复制，请直接保存海报扫码分享');
+          this.toast('请直接保存海报或导出 HTML 礼物发送');
         }
       });
     } catch {
@@ -302,12 +326,21 @@ export class Controls {
   openSettingsModal() {
     const state = this.handlers.getSettingsState?.();
     if (!state) return;
-    const { qualityKey, trackIndex, musicPlaying, blessing } = state;
+    const { qualityKey, trackIndex, musicPlaying, codeVisible, ornamentsEnabled, gift } = state;
 
     this._openModal(`
       <div class="modal-head">
-        <h3>画质 · 音乐 · 定制祝福</h3>
+        <h3>⚙ 演出导演 · 定制信件 · 画质乐曲</h3>
         <button class="modal-close" data-close-modal aria-label="关闭">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">电影开场与视觉开关</label>
+        <div class="modal-actions-row" style="margin-bottom:0">
+          <button class="btn-ghost" id="m-replay-cine">↻ 重播 15 秒礼盒开场</button>
+          <button class="btn-ghost" id="m-toggle-code">${codeVisible ? '隐藏 noel.js 代码' : '显示 noel.js 代码'}</button>
+          <button class="btn-ghost" id="m-toggle-orn">${ornamentsEnabled ? '隐藏 3D 挂件（纯粉树）' : '显示 3D 彩球礼盒'}</button>
+        </div>
       </div>
 
       <div class="setting-group">
@@ -337,39 +370,56 @@ export class Controls {
       </div>
 
       <div class="setting-group">
-        <label class="setting-label">定制专属祝福（同步写入分享二维码与海报）</label>
+        <label class="setting-label">定制专属圣诞信件（同步至开场信封、情书、客厅与海报）</label>
         <div class="form-grid">
-          <input id="inp-to" class="text-input" maxlength="16" placeholder="收件人昵称（如：给最爱的你）" value="${blessing.to.replace(/"/g, '&quot;')}" />
-          <input id="inp-from" class="text-input" maxlength="16" placeholder="你的落款" value="${blessing.from.replace(/"/g, '&quot;')}" />
+          <input id="inp-to" class="text-input" maxlength="16" placeholder="收件人昵称" value="${(gift.to || '').replace(/"/g, '&quot;')}" />
+          <input id="inp-from" class="text-input" maxlength="16" placeholder="你的落款" value="${(gift.from || '').replace(/"/g, '&quot;')}" />
         </div>
-        <input id="inp-wish" class="text-input" maxlength="28" placeholder="主祝福语（如：圣诞快乐 · 岁岁常欢愉）" value="${blessing.wish.replace(/"/g, '&quot;')}" />
-        <input id="inp-sub" class="text-input" maxlength="44" placeholder="副标题寄语" value="${(blessing.sub || '').replace(/"/g, '&quot;')}" />
-        <button class="btn-solid full-w" id="m-save-wish">保存并刷新祝福语</button>
+        <input id="inp-wish" class="text-input" maxlength="28" placeholder="主祝福语" value="${(gift.wish || '').replace(/"/g, '&quot;')}" />
+        <input id="inp-sub" class="text-input" maxlength="60" placeholder="情书寄语正文" value="${(gift.sub || '').replace(/"/g, '&quot;')}" />
+        <div class="form-grid">
+          <input id="inp-fw-line" class="text-input" maxlength="32" placeholder="客厅烟花表白语" value="${(gift.fireworkLine || '').replace(/"/g, '&quot;')}" />
+          <input id="inp-date" class="text-input" type="date" value="${gift.countdownDate || '2026-12-25'}" />
+        </div>
+        <button class="btn-solid full-w" id="m-save-wish">保存定制并刷新全场景</button>
       </div>
     `);
 
+    document.getElementById('m-replay-cine')?.addEventListener('click', () => {
+      this.closeModal();
+      this.handlers.onReplayCinematic?.();
+    });
+    document.getElementById('m-toggle-code')?.addEventListener('click', () => {
+      this.handlers.onToggleCodeOverlay?.();
+      this.openSettingsModal();
+    });
+    document.getElementById('m-toggle-orn')?.addEventListener('click', () => {
+      this.handlers.onToggleOrnaments?.();
+      this.openSettingsModal();
+    });
     this.modalPanel.querySelectorAll('[data-quality]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.handlers.onQualitySelect?.(btn.dataset.quality);
         this.openSettingsModal();
       });
     });
-
     this.modalPanel.querySelectorAll('[data-track]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.handlers.onTrackSelect?.(Number(btn.dataset.track));
         this.openSettingsModal();
       });
     });
-
     document.getElementById('m-save-wish')?.addEventListener('click', () => {
-      const to = document.getElementById('inp-to').value;
-      const from = document.getElementById('inp-from').value;
-      const wish = document.getElementById('inp-wish').value;
-      const sub = document.getElementById('inp-sub').value;
-      this.handlers.onUpdateBlessing?.({ to, from, wish, sub });
+      this.handlers.onUpdateBlessing?.({
+        to: document.getElementById('inp-to').value,
+        from: document.getElementById('inp-from').value,
+        wish: document.getElementById('inp-wish').value,
+        sub: document.getElementById('inp-sub').value,
+        fireworkLine: document.getElementById('inp-fw-line').value,
+        countdownDate: document.getElementById('inp-date').value,
+      });
       this.closeModal();
-      this.toast('专属祝福已更新');
+      this.toast('专属圣诞信件与客厅定制已生效');
     });
   }
 

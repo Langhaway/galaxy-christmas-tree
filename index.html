@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="星河圣诞树" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>星河粒子圣诞树 · Galaxy Christmas Tree</title>
-  <meta name="description" content="HDR 分层星河粒子圣诞树、3D 金属礼盒装饰、照片粒子烟花、手势倒计时与专属贺卡海报。" />
+  <title>星河圣诞夜 · 电影级粒子圣诞树 & 温暖壁炉客厅</title>
+  <meta name="description" content="融合电影级礼盒开场、分层松枝粒子树、发光粒子爱心、noel.js 代码同步、温暖圣诞壁炉客厅、照片粒子烟花与离线手势识别。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="星河粒子圣诞树 · 送你一片落雪星海" />
-  <meta property="og:description" content="点亮专属星河圣诞树，放一场照片粒子烟花，把冬日祝福藏进银河里。" />
+  <meta property="og:title" content="写给你的圣诞夜 · 星河粒子圣诞树" />
+  <meta property="og:description" content="拆开圣诞信封，点亮分层松枝星河树与温暖壁炉客厅，放一场照片粒子烟花。" />
   <meta property="og:image" content="./og-cover.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -24,23 +24,52 @@
   <div id="app">
     <canvas id="scene-canvas" aria-label="星河粒子圣诞树 3D 画布"></canvas>
 
-    <!-- WebGL2 不可用时的静态兜底视图 -->
+    <!-- WebGL2 静态兜底视图 -->
     <div id="webgl-fallback" class="webgl-fallback hidden" role="alert">
       <img src="./og-cover.svg" alt="星河圣诞树静态预览" class="fallback-img" />
       <div class="fallback-card">
         <h1>星河粒子圣诞树</h1>
-        <p id="webgl-fallback-msg">当前浏览器暂不支持 WebGL2 硬件渲染，已为您切换静态星河预览。建议使用最新版 Chrome / Safari / Edge 打开以体验完整 3D 粒子与照片烟花。</p>
+        <p id="webgl-fallback-msg">当前浏览器暂不支持 WebGL2 硬件渲染，已为您切换静态星河预览。</p>
       </div>
     </div>
 
-    <!-- 顶部轻提示与手势倒计时 HUD -->
+    <!-- 第 1 幕：羊皮纸开场圣诞信封（视频 2 同款） -->
+    <div id="opening-letter" class="opening-letter hidden"></div>
+
+    <!-- 第 2 幕左侧：noel.js 浪漫代码同步打字窗（视频 1 同款） -->
+    <aside id="noel-code-overlay" class="noel-code-overlay hidden" aria-hidden="true">
+      <div class="code-titlebar">
+        <span class="c-dot r"></span><span class="c-dot y"></span><span class="c-dot g"></span>
+        <span class="code-filename">noel.js</span>
+      </div>
+      <div id="noel-code-body" class="noel-code-body"></div>
+    </aside>
+
+    <!-- 第 2 幕右侧：发光浪漫情书（视频 1/2 同款） -->
+    <aside id="side-letter-overlay" class="side-letter-overlay hidden" aria-live="polite">
+      <h2 class="side-letter-title">Merry Christmas</h2>
+      <p id="side-letter-to" class="side-letter-to"></p>
+      <p id="side-letter-body" class="side-letter-body"></p>
+      <p id="side-letter-from" class="side-letter-from"></p>
+    </aside>
+
+    <!-- 电影开场右上轻控条（重播 / 跳过） -->
+    <div id="cine-action-bar" class="cine-action-bar hidden">
+      <button id="btn-skip-cine" class="mini-pill">跳过过场 ⏭</button>
+    </div>
+
+    <!-- 顶部极简 HUD -->
     <header class="top-hud">
       <div class="brand-chip" id="brand-chip">
         <span class="brand-dot"></span>
-        <span class="brand-title">星河圣诞树</span>
+        <span class="brand-title">星河圣诞夜</span>
         <span class="quality-badge" id="quality-badge">标准</span>
       </div>
       <div class="hud-right">
+        <button class="icon-pill" id="btn-pure-view" title="纯净电影展示态 (H)" aria-label="纯净展示">
+          <span class="pill-ico">✦</span>
+          <span class="pill-label">纯净</span>
+        </button>
         <button class="icon-pill hidden" id="btn-install" title="添加到主屏幕" aria-label="添加到主屏幕">
           <span class="pill-ico">＋</span>
           <span class="pill-label">加桌面</span>
@@ -56,7 +85,7 @@
       </div>
     </header>
 
-    <!-- 手势实时提示胶囊 -->
+    <!-- 手势与烟花实时提示胶囊 -->
     <div id="gesture-hud" class="gesture-hud hidden" aria-live="polite">
       <div class="gesture-badge">
         <span class="gesture-pulse"></span>
@@ -74,7 +103,7 @@
       <button id="btn-close-photo" class="mini-btn">返回圣诞树</button>
     </div>
 
-    <!-- 底部祝福语逐字呈现区（不压树） -->
+    <!-- 底部祝福语逐字呈现区（移动端或纯树态显示） -->
     <section id="blessing-stage" class="blessing-stage" aria-live="polite">
       <p id="blessing-to" class="blessing-to"></p>
       <h1 id="blessing-wish" class="blessing-wish"></h1>
@@ -84,15 +113,17 @@
     <!-- 底部工具栏 -->
     <nav id="control-dock" class="control-dock" aria-label="场景控制栏"></nav>
 
+    <!-- 第 3 幕：温暖复古圣诞壁炉客厅层（视频 2 同款） -->
+    <section id="parlor-layer" class="parlor-layer hidden" aria-label="温暖圣诞壁炉客厅"></section>
+
     <!-- 全局轻量 Toast -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <!-- 模态窗容器（海报分享 / 照片管理 / 自定义祝福 / 画质曲目） -->
+    <!-- 模态窗容器 -->
     <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div id="modal-panel" class="modal-panel"></div>
     </div>
 
-    <!-- 隐藏的文件上传入口 -->
     <input id="photo-file-input" type="file" accept="image/*" multiple class="hidden" />
   </div>
 

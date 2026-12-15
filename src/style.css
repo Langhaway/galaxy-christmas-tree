@@ -795,3 +795,485 @@ body.css-landscape #app {
     font-size: 13px;
   }
 }
+
+
+/* ============================================================================
+   v3 电影级双幕融合样式（开场羊皮纸信封 + noel.js 代码 + 右侧情书 + 圣诞客厅）
+   ============================================================================ */
+
+/* 纯净电影展示态（方便录屏拍抖音，仅保留右上还原按钮） */
+body.pure-cinema .control-dock,
+body.pure-cinema .brand-chip,
+body.pure-cinema #btn-install,
+body.pure-cinema #btn-landscape,
+body.pure-cinema #btn-music,
+body.pure-cinema .noel-code-overlay,
+body.pure-cinema .side-letter-overlay,
+body.pure-cinema .blessing-stage {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 第 1 幕：羊皮纸开场圣诞信封 */
+.opening-letter {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(28, 12, 26, 0.82), rgba(3, 4, 10, 0.94));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.opening-letter.is-visible {
+  opacity: 1;
+}
+
+.letter-envelope {
+  position: relative;
+  width: min(92vw, 450px);
+  padding: 30px 26px 24px;
+  border-radius: 22px;
+  background: linear-gradient(158deg, #fcf4e6 0%, #f1e2c9 100%);
+  color: #3a2417;
+  border: 2px solid rgba(212, 165, 92, 0.85);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 42px rgba(255, 160, 205, 0.22);
+  transform: translateY(10px);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opening-letter.is-visible .letter-envelope {
+  transform: translateY(0);
+}
+
+.letter-seal {
+  width: 42px;
+  height: 42px;
+  margin: -50px auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9345a, #8d1b36);
+  color: #ffe9c4;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(155, 28, 62, 0.55);
+  border: 2px solid #f7d397;
+}
+
+.letter-kicker {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: #9e5a3a;
+  font-weight: 600;
+}
+
+.letter-heading {
+  text-align: center;
+  font-size: 22px;
+  color: #5b1b2b;
+  margin: 6px 0 18px;
+  font-family: Georgia, "Songti SC", serif;
+}
+
+.letter-salutation {
+  font-size: 15px;
+  font-weight: 600;
+  color: #4f251b;
+  margin-bottom: 10px;
+}
+
+.letter-salutation span {
+  color: #a82b4d;
+}
+
+.letter-copy {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #4b3123;
+  margin-bottom: 14px;
+}
+
+.letter-sign {
+  text-align: right;
+  font-size: 13px;
+  color: #7d4e36;
+  margin-bottom: 20px;
+}
+
+.letter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.letter-cta-primary {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c83566, #eb86aa);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(200, 53, 102, 0.38);
+  transition: transform 0.16s, filter 0.16s;
+}
+
+.letter-cta-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.letter-cta-secondary {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 86, 52, 0.35);
+  background: rgba(138, 86, 52, 0.08);
+  color: #5d3622;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* 第 2 幕左侧：noel.js 浪漫代码同步窗（视频 1 同款） */
+.noel-code-overlay {
+  position: fixed;
+  left: max(22px, env(safe-area-inset-left));
+  top: 50%;
+  transform: translateY(-54%);
+  z-index: 14;
+  width: 274px;
+  border-radius: 14px;
+  background: rgba(7, 6, 14, 0.56);
+  border: 1px solid rgba(255, 185, 220, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.code-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.c-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.c-dot.r { background: #ff6b7d; }
+.c-dot.y { background: #ffd166; }
+.c-dot.g { background: #64e3a1; }
+
+.code-filename {
+  margin-left: 4px;
+  font-family: Consolas, "Fira Code", monospace;
+  font-size: 11px;
+  color: rgba(255, 224, 240, 0.72);
+}
+
+.noel-code-body {
+  padding: 12px 14px;
+  font-family: Consolas, "Fira Code", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+.code-line {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+  animation: codeSlideIn 0.45s ease forwards;
+}
+
+@keyframes codeSlideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.line-no {
+  color: rgba(255, 210, 232, 0.34);
+  user-select: none;
+}
+.ck { color: #ff8cc6; }
+.cv { color: #f6e7f4; }
+.cf { color: #ffd694; }
+.cs { color: #9cf2d5; }
+
+/* 第 2 幕右侧：发光浪漫情书（视频 1/2 同款） */
+.side-letter-overlay {
+  position: fixed;
+  right: max(28px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-48%);
+  z-index: 14;
+  width: 280px;
+  text-align: right;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.side-letter-overlay.is-revealed {
+  opacity: 1;
+  transform: translateY(-54%);
+}
+
+.side-letter-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--theme-text);
+  text-shadow: 0 0 26px rgba(255, 145, 200, 0.55), 0 2px 12px rgba(0, 0, 0, 0.8);
+  margin-bottom: 10px;
+}
+
+.side-letter-to {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--theme-accent);
+  margin-bottom: 8px;
+}
+
+.side-letter-body {
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: rgba(255, 240, 248, 0.88);
+  white-space: pre-line;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88);
+}
+
+.side-letter-from {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: rgba(255, 224, 240, 0.72);
+}
+
+.cine-action-bar {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+}
+
+.mini-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(12, 10, 24, 0.72);
+  border: 1px solid rgba(255, 195, 225, 0.35);
+  color: var(--theme-text);
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+/* 桌面宽屏用左右情书+代码（避免与底部祝福语重复），移动端窄屏用底部祝福语 */
+@media (min-width: 1081px) {
+  .blessing-stage {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .noel-code-overlay,
+  .side-letter-overlay {
+    display: none !important;
+  }
+}
+
+/* 第 3 幕：温暖复古圣诞壁炉客厅层 */
+.parlor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  background: #0b1812;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.parlor-layer.is-visible {
+  opacity: 1;
+}
+
+.parlor-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.parlor-topbar {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.parlor-topbar > * {
+  pointer-events: auto;
+}
+
+.parlor-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(16, 12, 10, 0.68);
+  border: 1px solid rgba(244, 206, 140, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.parlor-tag {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #f6cf8a;
+  font-weight: 600;
+}
+
+.parlor-clock {
+  font-size: 12px;
+  color: rgba(255, 245, 228, 0.85);
+}
+
+.parlor-wall-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(16, 12, 10, 0.68);
+  border: 1px solid rgba(244, 206, 140, 0.25);
+  backdrop-filter: blur(12px);
+}
+
+.p-wall-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.p-wall-dot.is-active {
+  border-color: #ffe7b8;
+  transform: scale(1.12);
+}
+
+.parlor-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 42;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 20px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(16, 12, 10, 0.72);
+  border: 1px solid rgba(244, 206, 140, 0.28);
+  backdrop-filter: blur(16px);
+}
+
+@media (max-width: 860px) {
+  .parlor-dock {
+    flex-wrap: wrap;
+    border-radius: 22px;
+  }
+}
+
+.p-warm-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.p-warm-slider input {
+  width: 72px;
+  accent-color: #f3c16f;
+}
+
+/* 拍立得放大查看器 */
+.polaroid-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(6, 5, 10, 0.82);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.polaroid-card {
+  width: min(90vw, 360px);
+  background: #fdf8ee;
+  color: #362418;
+  border-radius: 14px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+.polaroid-card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.polaroid-card p {
+  margin: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.polaroid-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.polaroid-nav .btn-ghost {
+  color: #4b2d1b;
+  border-color: rgba(120, 82, 52, 0.3);
+  background: rgba(120, 82, 52, 0.08);
+}
+
+@media (max-width: 640px) {
+  .parlor-tag { display: none; }
+  .p-warm-slider input { width: 52px; }
+}
